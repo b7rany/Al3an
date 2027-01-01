@@ -7,6 +7,8 @@ import android.app.NotificationManager
 import android.app.Service
 import android.content.Intent
 import android.graphics.PixelFormat
+import android.media.AudioManager
+import android.media.ToneGenerator
 import android.os.Build
 import android.os.Handler
 import android.os.IBinder
@@ -17,7 +19,6 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.WindowManager
 import android.widget.TextView
-import kotlin.math.abs
 
 class FloatingWidgetService : Service() {
     companion object {
@@ -34,6 +35,7 @@ class FloatingWidgetService : Service() {
     private var windowManager: WindowManager? = null
     private var floatingView: View? = null
     private var params: WindowManager.LayoutParams? = null
+    private var toneGenerator: ToneGenerator? = null
     private var zikrText = "أستغفر الله العظيم وأتوب إليه"
     private var durationMs = 5_000L
     private var intervalMs = 10 * 60_000L
@@ -55,6 +57,11 @@ class FloatingWidgetService : Service() {
     override fun onCreate() {
         super.onCreate()
         windowManager = getSystemService(WINDOW_SERVICE) as WindowManager
+        toneGenerator = try {
+            ToneGenerator(AudioManager.STREAM_NOTIFICATION, 70)
+        } catch (_: Exception) {
+            null
+        }
         createNotificationChannel()
     }
 
@@ -69,8 +76,8 @@ class FloatingWidgetService : Service() {
         }
         if (intent?.action == ACTION_START) {
             zikrText = intent.getStringExtra(EXTRA_TEXT) ?: zikrText
-            durationMs = (intent.getIntExtra(EXTRA_DURATION, 5).coerceIn(1, 3600) * 1000L)
-            intervalMs = (intent.getIntExtra(EXTRA_INTERVAL, 10).coerceIn(1, 1440) * 60_000L)
+            durationMs = intent.getIntExtra(EXTRA_DURATION, 5).coerceIn(1, 3600) * 1000L
+            intervalMs = intent.getIntExtra(EXTRA_INTERVAL, 10).coerceIn(1, 1440) * 60_000L
             stopped = false
             startForeground(NOTIFICATION_ID, buildNotification())
             handler.removeCallbacks(showTask)
@@ -108,8 +115,17 @@ class FloatingWidgetService : Service() {
             floatingView = view
             params = layoutParams
             visible = true
+            playAppearanceTone()
         } catch (_: Exception) {
             visible = false
+        }
+    }
+
+    private fun playAppearanceTone() {
+        try {
+            toneGenerator?.startTone(ToneGenerator.TONE_PROP_ACK, 180)
+        } catch (_: Exception) {
+            // Audio is optional; the floating reminder remains available if tone playback fails.
         }
     }
 
@@ -179,6 +195,8 @@ class FloatingWidgetService : Service() {
         stopped = true
         handler.removeCallbacksAndMessages(null)
         hideFloatingView()
+        toneGenerator?.release()
+        toneGenerator = null
         super.onDestroy()
     }
 
