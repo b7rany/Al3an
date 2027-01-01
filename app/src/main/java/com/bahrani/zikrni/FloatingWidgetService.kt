@@ -50,8 +50,11 @@ class FloatingWidgetService : Service() {
         }
     }
     private val hideTask: Runnable = Runnable {
-        hideFloatingView()
-        if (!stopped) handler.postDelayed(showTask, intervalMs)
+        floatingView?.findViewById<TextView>(R.id.tvZikr)?.text = getString(R.string.reminder_end)
+        handler.postDelayed({
+            hideFloatingView()
+            if (!stopped) handler.postDelayed(showTask, intervalMs)
+        }, 900L)
     }
 
     override fun onCreate() {
