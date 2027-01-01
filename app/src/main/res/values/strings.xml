@@ -1,10 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">ذكرني</string>
+    <string name="main_headline">حان وقت الذكر</string>
+    <string name="main_tagline">رفيقك اليومي للتذكير</string>
+    <string name="main_slogan">لا تنسَ ذكرك</string>
+    <string name="reminder_end">انتهى التذكير</string>
     <string name="channel_name">تذكيرات ذكرني</string>
-    <string name="channel_description">إشعار يوضح أن خدمة الذكر العائم تعمل</string>
-    <string name="notification_title">ذكرني يعمل</string>
-    <string name="notification_text">التذكير العائم مفعّل</string>
+    <string name="channel_description">إشعار يوضح أن خدمة التذكير العائم تعمل</string>
+    <string name="notification_title">ذكرني</string>
+    <string name="notification_text">حان الآن وقت التذكير</string>
     <string-array name="adhkar_collection">
         <item>أستغفر الله العظيم وأتوب إليه</item>
         <item>سبحان الله وبحمده، سبحان الله العظيم</item>
