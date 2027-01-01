@@ -49,12 +49,13 @@ class FloatingWidgetService : Service() {
             handler.postDelayed(hideTask, durationMs)
         }
     }
+    private val finishTask: Runnable = Runnable {
+        hideFloatingView()
+        if (!stopped) handler.postDelayed(showTask, intervalMs)
+    }
     private val hideTask: Runnable = Runnable {
         floatingView?.findViewById<TextView>(R.id.tvZikr)?.text = getString(R.string.reminder_end)
-        handler.postDelayed({
-            hideFloatingView()
-            if (!stopped) handler.postDelayed(showTask, intervalMs)
-        }, 900L)
+        handler.postDelayed(finishTask, 900L)
     }
 
     override fun onCreate() {
@@ -85,6 +86,7 @@ class FloatingWidgetService : Service() {
             startForeground(NOTIFICATION_ID, buildNotification())
             handler.removeCallbacks(showTask)
             handler.removeCallbacks(hideTask)
+            handler.removeCallbacks(finishTask)
             showFloatingView()
             handler.postDelayed(hideTask, durationMs)
         }
