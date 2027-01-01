@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/tvZikr"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:background="@drawable/floating_background"
+    android:fontFamily="sans"
+    android:gravity="center"
+    android:maxWidth="300dp"
+    android:minWidth="120dp"
+    android:text="أستغفر الله العظيم وأتوب إليه"
+    android:textColor="#49391F"
+    android:textSize="17sp"
+    android:textStyle="bold"
+    android:elevation="8dp" />
