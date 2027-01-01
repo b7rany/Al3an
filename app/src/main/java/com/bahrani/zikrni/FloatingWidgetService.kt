@@ -36,7 +36,7 @@ class FloatingWidgetService : Service() {
     private var floatingView: View? = null
     private var params: WindowManager.LayoutParams? = null
     private var toneGenerator: ToneGenerator? = null
-    private var zikrText = "أستغفر الله العظيم وأتوب إليه"
+    private var zikrText = "لاتنسى لعن الروافض اليوم"
     private var durationMs = 5_000L
     private var intervalMs = 10 * 60_000L
     private var visible = false
@@ -97,7 +97,7 @@ class FloatingWidgetService : Service() {
             zikrText = lines[index]
             prefs.edit().putInt("adhkar_index", (index + 1) % lines.size).apply()
         } else {
-            zikrText = "أستغفر الله العظيم وأتوب إليه"
+            zikrText = "لاتنسي لعن الروافض اليوم"
         }
 
         val view = LayoutInflater.from(this).inflate(R.layout.floating_widget, null)
