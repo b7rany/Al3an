@@ -32,10 +32,25 @@
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="نص الذكر"
+            android:text="اختر ذكراً من المجموعة"
             android:textColor="#49391F"
             android:textStyle="bold"
             android:textSize="16sp" />
+        <Spinner
+            android:id="@+id/spAdhkar"
+            android:layout_width="match_parent"
+            android:layout_height="54dp"
+            android:layout_marginTop="6dp"
+            android:backgroundTint="#B69A68" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="نص الذكر (يمكنك تعديله)"
+            android:textColor="#49391F"
+            android:textStyle="bold"
+            android:textSize="16sp"
+            android:layout_marginTop="14dp" />
         <EditText
             android:id="@+id/etZikr"
             android:layout_width="match_parent"
@@ -98,7 +113,7 @@
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="ملاحظة: يتطلب العرض العائم موافقتك من إعدادات الهاتف. قد تختلف قيود العمل في الخلفية حسب الشركة المصنّعة."
+            android:text="تُشغّل نغمة تنبيه قصيرة عند ظهور الذكر. يتطلب العرض العائم موافقتك من إعدادات الهاتف."
             android:textColor="#897957"
             android:textSize="13sp"
             android:gravity="center"
