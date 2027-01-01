@@ -14,7 +14,7 @@
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="ذكرني"
+            android:text="@string/main_headline"
             android:textColor="#49391F"
             android:textSize="32sp"
             android:textStyle="bold"
@@ -23,10 +23,20 @@
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="رفيقك للذكر في كل وقت"
+            android:text="@string/main_tagline"
             android:textColor="#897957"
             android:textSize="15sp"
             android:gravity="center"
+            android:layout_marginTop="5dp" />
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/main_slogan"
+            android:textColor="#B06C35"
+            android:textSize="14sp"
+            android:textStyle="bold"
+            android:gravity="center"
+            android:layout_marginTop="4dp"
             android:layout_marginBottom="28dp" />
 
         <TextView
