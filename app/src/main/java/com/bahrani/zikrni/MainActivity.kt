@@ -8,8 +8,12 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
+import android.view.View
+import android.widget.AdapterView
+import android.widget.ArrayAdapter
 import android.widget.Button
 import android.widget.EditText
+import android.widget.Spinner
 import android.widget.Toast
 
 class MainActivity : Activity() {
@@ -26,9 +30,32 @@ class MainActivity : Activity() {
         intervalInput = findViewById(R.id.etInterval)
 
         val prefs = getSharedPreferences("zikrni_settings", MODE_PRIVATE)
-        zikrInput.setText(prefs.getString("zikr", "أستغفر الله العظيم وأتوب إليه"))
+        val savedZikr = prefs.getString("zikr", "أستغفر الله العظيم وأتوب إليه")
+            ?: "أستغفر الله العظيم وأتوب إليه"
+        zikrInput.setText(savedZikr)
         durationInput.setText(prefs.getInt("duration", 5).toString())
         intervalInput.setText(prefs.getInt("interval", 10).toString())
+
+        val adhkarSpinner = findViewById<Spinner>(R.id.spAdhkar)
+        val adhkar = resources.getStringArray(R.array.adhkar_collection)
+        val adapter = ArrayAdapter(this, android.R.layout.simple_spinner_item, adhkar).apply {
+            setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+        }
+        adhkarSpinner.adapter = adapter
+        val savedIndex = adhkar.indexOf(savedZikr)
+        if (savedIndex >= 0) adhkarSpinner.setSelection(savedIndex)
+        var initialSelection = true
+        adhkarSpinner.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
+                if (initialSelection) {
+                    initialSelection = false
+                    return
+                }
+                zikrInput.setText(adhkar[position])
+            }
+
+            override fun onNothingSelected(parent: AdapterView<*>?) = Unit
+        }
 
         findViewById<Button>(R.id.btnPermission).setOnClickListener {
             if (!Settings.canDrawOverlays(this)) {
