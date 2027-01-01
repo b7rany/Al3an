@@ -79,7 +79,6 @@ class FloatingWidgetService : Service() {
             return START_NOT_STICKY
         }
         if (intent?.action == ACTION_START) {
-            zikrText = intent.getStringExtra(EXTRA_TEXT) ?: zikrText
             durationMs = intent.getIntExtra(EXTRA_DURATION, 5).coerceIn(1, 3600) * 1000L
             intervalMs = intent.getIntExtra(EXTRA_INTERVAL, 10).coerceIn(1, 1440) * 60_000L
             stopped = false
@@ -95,6 +94,7 @@ class FloatingWidgetService : Service() {
 
     private fun showFloatingView() {
         if (visible || !android.provider.Settings.canDrawOverlays(this)) return
+        zikrText = nextZikrFromFile()
         val view = LayoutInflater.from(this).inflate(R.layout.floating_widget, null)
         view.findViewById<TextView>(R.id.tvZikr).text = zikrText
         val windowType = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O)
@@ -124,6 +124,35 @@ class FloatingWidgetService : Service() {
         } catch (_: Exception) {
             visible = false
         }
+    }
+
+
+    private fun nextZikrFromFile(): String {
+        val safeLines = try {
+            assets.open("adhkar.txt").bufferedReader(Charsets.UTF_8).useLines { lines ->
+                lines.map { it.trim() }
+                    .filter { it.isNotEmpty() && !it.startsWith("#") }
+                    .filter { isSuitableDhikrLine(it) }
+                    .toList()
+            }
+        } catch (_: Exception) {
+            emptyList()
+        }
+        if (safeLines.isEmpty()) return "أستغفر الله العظيم وأتوب إليه"
+        val prefs = getSharedPreferences("zikrni_settings", MODE_PRIVATE)
+        val index = prefs.getInt("adhkar_index", 0).mod(safeLines.size)
+        prefs.edit().putInt("adhkar_index", (index + 1) % safeLines.size).apply()
+        return safeLines[index]
+    }
+
+    private fun isSuitableDhikrLine(line: String): Boolean {
+        val normalized = line.replace("ـ", "").lowercase()
+        val disallowedTerms = listOf(
+            "لعن", "الروافض", "الشيعه", "الشيعة", "الحوث", "المتحوث",
+            "الزنابيل", "يسب الصحابه", "يسب الصحابة", "يطعن بعرض",
+            "يقاتل اهل السنه", "يقاتل أهل السنة"
+        )
+        return disallowedTerms.none { normalized.contains(it) }
     }
 
     private fun playAppearanceTone() {

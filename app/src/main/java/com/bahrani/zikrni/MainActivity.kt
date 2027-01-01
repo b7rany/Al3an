@@ -80,11 +80,22 @@ class MainActivity : Activity() {
             assets.open("adhkar.txt").bufferedReader(Charsets.UTF_8).useLines { lines ->
                 lines.map { it.trim() }
                     .filter { it.isNotEmpty() && !it.startsWith("#") }
+                    .filter { isSuitableDhikrLine(it) }
                     .toList()
             }
         } catch (_: Exception) {
             emptyList()
         }
+    }
+
+    private fun isSuitableDhikrLine(line: String): Boolean {
+        val normalized = line.replace("ـ", "").lowercase()
+        val disallowedTerms = listOf(
+            "لعن", "الروافض", "الشيعه", "الشيعة", "الحوث", "المتحوث",
+            "الزنابيل", "يسب الصحابه", "يسب الصحابة", "يطعن بعرض",
+            "يقاتل اهل السنه", "يقاتل أهل السنة"
+        )
+        return disallowedTerms.none { normalized.contains(it) }
     }
 
     private fun startWidget() {
