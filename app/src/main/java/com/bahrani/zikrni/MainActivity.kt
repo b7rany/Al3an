@@ -20,6 +20,13 @@ class MainActivity : Activity() {
     private lateinit var zikrInput: EditText
     private lateinit var durationInput: EditText
     private lateinit var intervalInput: EditText
+    private lateinit var adhkarSpinner: Spinner
+    private var adhkar: List<String> = emptyList()
+    private var initialSelection = true
+
+    companion object {
+        private const val REQUEST_ADHKAR_DOCUMENT = 41
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -28,6 +35,7 @@ class MainActivity : Activity() {
         zikrInput = findViewById(R.id.etZikr)
         durationInput = findViewById(R.id.etDuration)
         intervalInput = findViewById(R.id.etInterval)
+        adhkarSpinner = findViewById(R.id.spAdhkar)
 
         val prefs = getSharedPreferences("zikrni_settings", MODE_PRIVATE)
         val savedZikr = prefs.getString("zikr", "أستغفر الله العظيم وأتوب إليه")
@@ -35,26 +43,15 @@ class MainActivity : Activity() {
         zikrInput.setText(savedZikr)
         durationInput.setText(prefs.getInt("duration", 5).toString())
         intervalInput.setText(prefs.getInt("interval", 10).toString())
+        refreshAdhkar(savedZikr)
 
-        val adhkarSpinner = findViewById<Spinner>(R.id.spAdhkar)
-        val adhkar = loadAdhkar().ifEmpty { listOf("أستغفر الله العظيم وأتوب إليه") }
-        val adapter = ArrayAdapter(this, android.R.layout.simple_spinner_item, adhkar).apply {
-            setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
-        }
-        adhkarSpinner.adapter = adapter
-        val savedIndex = adhkar.indexOf(savedZikr)
-        if (savedIndex >= 0) adhkarSpinner.setSelection(savedIndex)
-        var initialSelection = true
-        adhkarSpinner.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
-            override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
-                if (initialSelection) {
-                    initialSelection = false
-                    return
-                }
-                zikrInput.setText(adhkar[position])
+        findViewById<Button>(R.id.btnChooseAdhkarFile).setOnClickListener {
+            val picker = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+                addCategory(Intent.CATEGORY_OPENABLE)
+                type = "text/plain"
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION)
             }
-
-            override fun onNothingSelected(parent: AdapterView<*>?) = Unit
+            startActivityForResult(picker, REQUEST_ADHKAR_DOCUMENT)
         }
 
         findViewById<Button>(R.id.btnPermission).setOnClickListener {
@@ -71,31 +68,44 @@ class MainActivity : Activity() {
             stopService(Intent(this, FloatingWidgetService::class.java))
             Toast.makeText(this, "تم طلب إيقاف الذكر العائم", Toast.LENGTH_SHORT).show()
         }
-
         requestNotificationPermissionIfNeeded()
     }
 
-    private fun loadAdhkar(): List<String> {
-        return try {
-            assets.open("adhkar.txt").bufferedReader(Charsets.UTF_8).useLines { lines ->
-                lines.map { it.trim() }
-                    .filter { it.isNotEmpty() && !it.startsWith("#") }
-                    .filter { isSuitableDhikrLine(it) }
-                    .toList()
+    private fun refreshAdhkar(selectedText: String? = null) {
+        adhkar = DhikrSource.load(this).ifEmpty { listOf("أستغفر الله العظيم وأتوب إليه") }
+        val adapter = ArrayAdapter(this, android.R.layout.simple_spinner_item, adhkar).apply {
+            setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+        }
+        adhkarSpinner.adapter = adapter
+        val savedIndex = selectedText?.let { adhkar.indexOf(it) } ?: -1
+        if (savedIndex >= 0) adhkarSpinner.setSelection(savedIndex)
+        initialSelection = true
+        adhkarSpinner.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
+                if (initialSelection) {
+                    initialSelection = false
+                    return
+                }
+                zikrInput.setText(adhkar[position])
             }
-        } catch (_: Exception) {
-            emptyList()
+            override fun onNothingSelected(parent: AdapterView<*>?) = Unit
         }
     }
 
-    private fun isSuitableDhikrLine(line: String): Boolean {
-        val normalized = line.replace("ـ", "").lowercase()
-        val disallowedTerms = listOf(
-            "لعن", "الروافض", "الشيعه", "الشيعة", "الحوث", "المتحوث",
-            "الزنابيل", "يسب الصحابه", "يسب الصحابة", "يطعن بعرض",
-            "يقاتل اهل السنه", "يقاتل أهل السنة"
-        )
-        return disallowedTerms.none { normalized.contains(it) }
+    @Deprecated("Deprecated in Android API; retained for broad device compatibility")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode != REQUEST_ADHKAR_DOCUMENT || resultCode != RESULT_OK) return
+        val uri = data?.data ?: return
+        try {
+            val flags = data.flags and Intent.FLAG_GRANT_READ_URI_PERMISSION
+            contentResolver.takePersistableUriPermission(uri, flags)
+            DhikrSource.saveDocument(this, uri)
+            refreshAdhkar()
+            Toast.makeText(this, "تم اعتماد ملف الأذكار. كل سطر يمثل ذكراً مستقلاً.", Toast.LENGTH_LONG).show()
+        } catch (_: Exception) {
+            Toast.makeText(this, "تعذر فتح الملف. اختر ملفاً نصياً بصيغة TXT.", Toast.LENGTH_LONG).show()
+        }
     }
 
     private fun startWidget() {
@@ -105,7 +115,6 @@ class MainActivity : Activity() {
                 Uri.parse("package:$packageName")))
             return
         }
-
         val zikr = zikrInput.text.toString().trim()
         val duration = durationInput.text.toString().toIntOrNull() ?: 5
         val interval = intervalInput.text.toString().toIntOrNull() ?: 10
@@ -113,13 +122,8 @@ class MainActivity : Activity() {
             Toast.makeText(this, "تحقق من النص والمدة والفاصل الزمني", Toast.LENGTH_LONG).show()
             return
         }
-
         getSharedPreferences("zikrni_settings", MODE_PRIVATE).edit()
-            .putString("zikr", zikr)
-            .putInt("duration", duration)
-            .putInt("interval", interval)
-            .apply()
-
+            .putString("zikr", zikr).putInt("duration", duration).putInt("interval", interval).apply()
         val intent = Intent(this, FloatingWidgetService::class.java).apply {
             action = FloatingWidgetService.ACTION_START
             putExtra(FloatingWidgetService.EXTRA_TEXT, zikr)

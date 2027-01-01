@@ -52,6 +52,19 @@
             android:layout_height="54dp"
             android:layout_marginTop="6dp"
             android:backgroundTint="#B69A68" />
+        <Button
+            android:id="@+id/btnChooseAdhkarFile"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="اختيار مستند الأذكار من الهاتف"
+            android:layout_marginTop="8dp" />
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="اختر ملف TXT، وضع كل ذكر في سطر مستقل. سيُحفظ اختيار الملف ويُقرأ بالتتابع."
+            android:textColor="#897957"
+            android:textSize="13sp"
+            android:layout_marginTop="4dp" />
 
         <TextView
             android:layout_width="match_parent"
