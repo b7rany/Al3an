@@ -37,7 +37,7 @@ class MainActivity : Activity() {
         intervalInput.setText(prefs.getInt("interval", 10).toString())
 
         val adhkarSpinner = findViewById<Spinner>(R.id.spAdhkar)
-        val adhkar = resources.getStringArray(R.array.adhkar_collection)
+        val adhkar = loadAdhkar().ifEmpty { listOf("أستغفر الله العظيم وأتوب إليه") }
         val adapter = ArrayAdapter(this, android.R.layout.simple_spinner_item, adhkar).apply {
             setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
         }
@@ -73,6 +73,18 @@ class MainActivity : Activity() {
         }
 
         requestNotificationPermissionIfNeeded()
+    }
+
+    private fun loadAdhkar(): List<String> {
+        return try {
+            assets.open("adhkar.txt").bufferedReader(Charsets.UTF_8).useLines { lines ->
+                lines.map { it.trim() }
+                    .filter { it.isNotEmpty() && !it.startsWith("#") }
+                    .toList()
+            }
+        } catch (_: Exception) {
+            emptyList()
+        }
     }
 
     private fun startWidget() {
