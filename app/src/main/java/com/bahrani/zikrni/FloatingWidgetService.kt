@@ -40,14 +40,14 @@ class FloatingWidgetService : Service() {
     private var visible = false
     private var stopped = false
 
-    private val showTask = object : Runnable {
+    private val showTask: Runnable = object : Runnable {
         override fun run() {
             if (stopped) return
             showFloatingView()
             handler.postDelayed(hideTask, durationMs)
         }
     }
-    private val hideTask = Runnable {
+    private val hideTask: Runnable = Runnable {
         hideFloatingView()
         if (!stopped) handler.postDelayed(showTask, intervalMs)
     }
