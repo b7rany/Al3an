@@ -2,6 +2,7 @@ package com.bahrani.zikrni
 
 import android.app.Notification
 import android.app.NotificationChannel
+import android.app.PendingIntent
 import android.app.NotificationManager
 import android.app.Service
 import android.content.Intent
@@ -21,6 +22,7 @@ import kotlin.math.abs
 class FloatingWidgetService : Service() {
     companion object {
         const val ACTION_START = "com.bahrani.zikrni.START"
+        const val ACTION_STOP = "com.bahrani.zikrni.STOP"
         const val EXTRA_TEXT = "zikr_text"
         const val EXTRA_DURATION = "duration_seconds"
         const val EXTRA_INTERVAL = "interval_minutes"
@@ -57,6 +59,14 @@ class FloatingWidgetService : Service() {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        if (intent?.action == ACTION_STOP) {
+            stopped = true
+            handler.removeCallbacksAndMessages(null)
+            hideFloatingView()
+            stopForeground(true)
+            stopSelf(startId)
+            return START_NOT_STICKY
+        }
         if (intent?.action == ACTION_START) {
             zikrText = intent.getStringExtra(EXTRA_TEXT) ?: zikrText
             durationMs = (intent.getIntExtra(EXTRA_DURATION, 5).coerceIn(1, 3600) * 1000L)
@@ -148,9 +158,19 @@ class FloatingWidgetService : Service() {
     private fun buildNotification(): Notification {
         val builder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O)
             Notification.Builder(this, CHANNEL_ID) else Notification.Builder(this)
+        val openIntent = PendingIntent.getActivity(
+            this, 0, Intent(this, MainActivity::class.java),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+        val stopIntent = PendingIntent.getService(
+            this, 1, Intent(this, FloatingWidgetService::class.java).apply { action = ACTION_STOP },
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
         return builder.setContentTitle(getString(R.string.notification_title))
             .setContentText(getString(R.string.notification_text))
             .setSmallIcon(R.drawable.ic_notification)
+            .setContentIntent(openIntent)
+            .addAction(R.drawable.ic_notification, "إيقاف", stopIntent)
             .setOngoing(true)
             .build()
     }
