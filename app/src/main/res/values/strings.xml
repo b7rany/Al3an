@@ -9,16 +9,4 @@
     <string name="channel_description">إشعار يوضح أن خدمة التذكير العائم تعمل</string>
     <string name="notification_title">ذكرني</string>
     <string name="notification_text">حان الآن وقت التذكير</string>
-    <string-array name="adhkar_collection">
-        <item>أستغفر الله العظيم وأتوب إليه</item>
-        <item>سبحان الله وبحمده، سبحان الله العظيم</item>
-        <item>لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير</item>
-        <item>اللهم صل وسلم على نبينا محمد</item>
-        <item>سبحان الله، والحمد لله، ولا إله إلا الله، والله أكبر</item>
-        <item>لا حول ولا قوة إلا بالله</item>
-        <item>حسبي الله لا إله إلا هو عليه توكلت وهو رب العرش العظيم</item>
-        <item>اللهم أعني على ذكرك وشكرك وحسن عبادتك</item>
-        <item>رضيت بالله رباً، وبالإسلام ديناً، وبمحمد صلى الله عليه وسلم نبياً</item>
-        <item>اللهم إنك عفو تحب العفو فاعف عني</item>
-    </string-array>
 </resources>
